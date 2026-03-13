@@ -1,0 +1,118 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:l="sap.ui.layout"
+    xmlns:u="sap.ui.unified"
+    controllerName="supplier.agent.ui.controller.Chat"
+    displayBlock="true">
+
+    <Page
+        title="Supplier AI Agent"
+        showNavButton="false">
+
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Title text="Supplier AI Agent" level="H1"/>
+                </contentLeft>
+                <contentRight>
+                    <Button
+                        text="New Chat"
+                        icon="sap-icon://add"
+                        press=".onNewChat"
+                        type="Transparent"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <VBox height="100%" class="sapUiSmallMargin">
+                <!-- Message list -->
+                <List
+                    id="messageList"
+                    noDataText="Start a conversation by typing a message below."
+                    showSeparators="None"
+                    growing="true"
+                    growingThreshold="50"
+                    items="{appModel>/messages}">
+                    <CustomListItem>
+                        <VBox class="{= ${appModel>role} === 'user' ? 'sapUiSmallMarginTop' : 'sapUiSmallMarginTop'}">
+                            <HBox alignItems="Start">
+                                <Avatar
+                                    src="{= ${appModel>role} === 'user' ? 'sap-icon://person-placeholder' : 'sap-icon://ai'}"
+                                    displaySize="XS"
+                                    class="sapUiTinyMarginEnd"/>
+                                <VBox>
+                                    <Text
+                                        text="{= ${appModel>role} === 'user' ? 'You' : 'Agent'}"
+                                        class="sapUiTinyMarginBottom"
+                                        wrapping="true"/>
+                                    <FormattedText
+                                        htmlText="{appModel>htmlContent}"
+                                        class="sapUiSmallMarginBottom"/>
+                                </VBox>
+                            </HBox>
+                        </VBox>
+                    </CustomListItem>
+                </List>
+
+                <!-- Upload panel (shown when invoice upload is triggered) -->
+                <Panel
+                    id="uploadPanel"
+                    visible="false"
+                    headerText="Upload Invoice PDF"
+                    class="sapUiSmallMarginTop">
+                    <content>
+                        <HBox alignItems="Center" class="sapUiSmallMargin">
+                            <u:FileUploader
+                                id="fileUploader"
+                                fileType="pdf"
+                                mimeType="application/pdf"
+                                placeholder="Select invoice PDF..."
+                                uploadUrl="/agent/uploadInvoice"
+                                sendXHR="true"
+                                uploadComplete=".onUploadComplete"
+                                change=".onFileSelected"
+                                width="300px"/>
+                            <Button
+                                text="Upload"
+                                type="Emphasized"
+                                press=".onUploadInvoice"
+                                class="sapUiSmallMarginBegin"/>
+                            <Button
+                                text="Cancel"
+                                press=".onCancelUpload"
+                                class="sapUiSmallMarginBegin"/>
+                        </HBox>
+                    </content>
+                </Panel>
+            </VBox>
+        </content>
+
+        <footer>
+            <Toolbar>
+                <Button
+                    icon="sap-icon://attachment"
+                    tooltip="Upload Invoice"
+                    press=".onToggleUpload"
+                    type="Transparent"/>
+                <TextArea
+                    id="messageInput"
+                    placeholder="Ask about your POs, GRs, or send an invoice..."
+                    growing="true"
+                    growingMaxLines="4"
+                    rows="1"
+                    width="100%"
+                    submit=".onSend"/>
+                <Button
+                    id="sendButton"
+                    icon="sap-icon://paper-plane"
+                    type="Emphasized"
+                    press=".onSend"
+                    enabled="{= !${appModel>/busy}}"/>
+                <ToolbarSpacer width="0px"/>
+            </Toolbar>
+        </footer>
+
+    </Page>
+</mvc:View>

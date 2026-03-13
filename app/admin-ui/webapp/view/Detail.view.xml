@@ -1,0 +1,66 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    controllerName="supplier.admin.ui.controller.Detail"
+    displayBlock="true">
+
+    <Page
+        id="detailPage"
+        title="{viewModel>/pageTitle}"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Button icon="sap-icon://nav-back" press=".onNavBack"/>
+                    <Title text="{viewModel>/pageTitle}"/>
+                </contentLeft>
+                <contentRight>
+                    <Button
+                        text="Save"
+                        type="Emphasized"
+                        press=".onSave"
+                        enabled="{viewModel>/hasChanges}"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <f:SimpleForm
+                editable="true"
+                layout="ResponsiveGridLayout"
+                labelSpanXL="4" labelSpanL="4" labelSpanM="4" labelSpanS="12"
+                adjustLabelSpan="false"
+                columnsXL="1" columnsL="1" columnsM="1"
+                class="sapUiSmallMargin">
+                <f:content>
+                    <Label text="User ID" required="true"/>
+                    <Input
+                        id="userId"
+                        value="{userId}"
+                        placeholder="SAP user login name"
+                        liveChange=".onFieldChange"/>
+
+                    <Label text="Supplier Code" required="true"/>
+                    <Input
+                        id="supplierCode"
+                        value="{supplierCode}"
+                        placeholder="10-character supplier code"
+                        maxLength="10"
+                        liveChange=".onFieldChange"/>
+
+                    <Label text="Contact Email" required="true"/>
+                    <Input
+                        id="contactEmail"
+                        value="{contactEmail}"
+                        placeholder="email@example.com"
+                        type="Email"
+                        liveChange=".onFieldChange"/>
+                </f:content>
+            </f:SimpleForm>
+        </content>
+
+    </Page>
+</mvc:View>

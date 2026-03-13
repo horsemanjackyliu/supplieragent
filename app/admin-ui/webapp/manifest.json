@@ -1,0 +1,64 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "supplier.admin.ui",
+    "type": "application",
+    "title": "Supplier Admin",
+    "description": "User-Supplier mapping administration",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "AdminService": {
+        "uri": "/admin/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui": { "technology": "UI5" },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "supplier.admin.ui.view.List",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.f": {}
+      }
+    },
+    "models": {
+      "": {
+        "dataSource": "AdminService",
+        "preload": true,
+        "settings": { "synchronizationMode": "None", "operationMode": "Server" }
+      },
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": { "bundleName": "supplier.admin.ui.i18n.i18n" }
+      }
+    },
+    "contentDensities": { "compact": true, "cozy": true },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewPath": "supplier.admin.ui.view",
+        "viewType": "XML",
+        "async": true
+      },
+      "routes": [
+        { "name": "list",   "pattern": "",       "target": "list"   },
+        { "name": "detail", "pattern": "detail/{id}", "target": "detail" },
+        { "name": "create", "pattern": "create", "target": "detail"  }
+      ],
+      "targets": {
+        "list":   { "viewName": "List",   "viewLevel": 1 },
+        "detail": { "viewName": "Detail", "viewLevel": 2 }
+      }
+    }
+  }
+}

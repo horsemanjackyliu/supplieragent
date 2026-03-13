@@ -1,0 +1,26 @@
+# Local secrets — never commit
+.env
+
+# Dependencies
+node_modules/
+approuter/node_modules/
+
+# TypeScript build output
+dist/
+.claude/
+.mcp.json
+doc/
+CLAUDE.md
+
+# Generated OData clients — regenerate with: npm run gen:odata
+mta_archives/
+
+# CAP build
+gen/
+
+# SQLite local DB (if using file-based SQLite)
+*.db
+*.sqlite
+
+# OS
+.DS_Store

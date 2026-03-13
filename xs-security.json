@@ -1,0 +1,42 @@
+{
+  "xsappname": "supplier-agent",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Administer user-supplier mappings"
+    },
+    {
+      "name": "$XSAPPNAME.Supplier",
+      "description": "Access supplier self-service agent"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Admin",
+      "description": "Administrator role for maintaining user-supplier mappings",
+      "scope-references": ["$XSAPPNAME.Admin"]
+    },
+    {
+      "name": "Supplier",
+      "description": "Supplier role for using the self-service AI agent",
+      "scope-references": ["$XSAPPNAME.Supplier"]
+    }
+  ],
+  "role-collections": [
+    {
+      "name": "Supplier Agent Admin",
+      "description": "Full access to administer user-supplier mappings",
+      "role-template-references": ["$XSAPPNAME.Admin"]
+    },
+    {
+      "name": "Supplier Self Service",
+      "description": "Access to the supplier self-service AI agent portal",
+      "role-template-references": ["$XSAPPNAME.Supplier"]
+    }
+  ],
+  "oauth2-configuration": {
+    "token-validity": 43200,
+    "redirect-uris": ["https://*.cfapps.*.hana.ondemand.com/**"]
+  }
+}

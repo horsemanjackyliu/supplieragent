@@ -1,0 +1,144 @@
+_schema-version: '3.1'
+ID: supplier-agent
+version: 1.0.0
+description: SAP BTP Supplier Self-Service Application
+
+# ── Global pre-build — runs BEFORE individual module builds ──────────────────
+# Generates gen/db (HDI artifacts) and gen/srv (compiled CAP server) via cds build.
+# Must run before module packaging so gen/db exists for the hdb deployer.
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+        - npm run build
+
+modules:
+
+  # ── CAP backend service ────────────────────────────────────────────────────
+  - name: supplier-agent-srv
+    type: nodejs
+    path: .
+    parameters:
+      memory: 512M
+      instances: 1
+    build-parameters:
+      builder: custom
+      build-result: .
+      commands: []    # before-all already built everything
+    properties:
+      S4_DESTINATION_NAME: S4_PO_DEST
+      S4_PO_SERVICE_PATH: /sap/opu/odata4/sap/api_purchaseorder_2/srvd_a2x/sap/api_purchaseorder_2/0001/
+      S4_GR_SERVICE_PATH: /sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV/
+      AICORE_DESTINATION_NAME: aicore-destination
+      AICORE_RESOURCE_GROUP: default
+      MAIL_DESTINATION_NAME: MAIL_DEST
+    requires:
+      - name: supplier-agent-xsuaa
+      - name: supplier-agent-destination
+      - name: supplier-agent-hana
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+
+  # ── Supplier Agent UI (chat) ───────────────────────────────────────────────
+  - name: supplier-agent-agent-ui
+    type: html5
+    path: app/agent-ui
+    build-parameters:
+      builder: custom
+      commands: []
+      supported-platforms: []
+    requires:
+      - name: supplier-agent-html5-repo-host
+        parameters:
+          content-target: true
+
+  # ── Admin UI ───────────────────────────────────────────────────────────────
+  - name: supplier-agent-admin-ui
+    type: html5
+    path: app/admin-ui
+    build-parameters:
+      builder: custom
+      commands: []
+      supported-platforms: []
+    requires:
+      - name: supplier-agent-html5-repo-host
+        parameters:
+          content-target: true
+
+  # ── HANA DB deployer ───────────────────────────────────────────────────────
+  # path: . (root always exists — passes MBT path validation)
+  # build-result: gen/db — MBT packages only the compiled HDI artifacts
+  # gen/db is created by before-all (npm run build → cds build)
+  - name: supplier-agent-db-deployer
+    type: hdb
+    path: .
+    parameters:
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: custom
+      commands: []    # before-all already ran cds build
+      build-result: gen/db
+    requires:
+      - name: supplier-agent-hana
+
+  # ── Application Router ─────────────────────────────────────────────────────
+  - name: supplier-agent-approuter
+    type: approuter.nodejs
+    path: approuter
+    parameters:
+      memory: 128M
+    requires:
+      - name: supplier-agent-xsuaa
+      - name: supplier-agent-html5-repo-runtime
+      - name: srv-api
+        group: destinations
+        properties:
+          name: supplier-agent-srv
+          url: ~{srv-url}
+          forwardAuthToken: true
+    properties:
+      TENANT_HOST_PATTERN: "^(.*).cfapps.eu10.hana.ondemand.com$"
+
+resources:
+
+  # ── XSUAA ──────────────────────────────────────────────────────────────────
+  - name: supplier-agent-xsuaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: supplier-agent
+        tenant-mode: dedicated
+
+  # ── Destination service ────────────────────────────────────────────────────
+  - name: supplier-agent-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+
+  # ── HTML5 Application Repository — upload ─────────────────────────────────
+  - name: supplier-agent-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+
+  # ── HTML5 Application Repository — runtime (approuter) ────────────────────
+  - name: supplier-agent-html5-repo-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+
+  # ── HANA Cloud ────────────────────────────────────────────────────────────
+  - name: supplier-agent-hana
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: hana
+      service-plan: hdi-shared

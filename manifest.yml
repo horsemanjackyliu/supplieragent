@@ -1,0 +1,37 @@
+---
+applications:
+
+  # ── Backend CAP service ────────────────────────────────────────────────────
+  - name: supplier-agent-srv
+    memory: 512M
+    instances: 1
+    buildpacks:
+      - nodejs_buildpack
+    command: node -r ts-node/register server.ts
+    env:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=460"
+      S4_DESTINATION_NAME: S4_PO_DEST
+      S4_PO_SERVICE_PATH: /sap/opu/odata4/sap/api_purchaseorder_2/srvd_a2x/sap/api_purchaseorder_2/0001/
+      S4_GR_SERVICE_PATH: /sap/opu/odata/sap/API_MATERIAL_DOCUMENT_SRV/
+      AICORE_DESTINATION_NAME: aicore-destination
+      AICORE_RESOURCE_GROUP: default
+      MAIL_DESTINATION_NAME: MAIL_DEST
+    services:
+      - supplier-agent-xsuaa
+      - supplier-agent-destination
+      - supplier-agent-hana
+
+  # ── Application Router ─────────────────────────────────────────────────────
+  - name: supplier-agent-approuter
+    memory: 128M
+    instances: 1
+    path: approuter
+    buildpacks:
+      - nodejs_buildpack
+    env:
+      destinations: >
+        [{"name":"supplier-agent-srv","url":"https://supplier-agent-srv.cfapps.eu10.hana.ondemand.com","forwardAuthToken":true}]
+      TENANT_HOST_PATTERN: "^(.*).cfapps.eu10.hana.ondemand.com$"
+    services:
+      - supplier-agent-xsuaa

@@ -1,0 +1,68 @@
+<mvc:View
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    controllerName="supplier.admin.ui.controller.List"
+    displayBlock="true">
+
+    <Page title="User Supplier Mappings" showNavButton="false">
+
+        <customHeader>
+            <Bar>
+                <contentLeft>
+                    <Title text="User Supplier Mappings"/>
+                </contentLeft>
+                <contentRight>
+                    <Button
+                        text="Create"
+                        type="Emphasized"
+                        icon="sap-icon://add"
+                        press=".onCreatePress"/>
+                </contentRight>
+            </Bar>
+        </customHeader>
+
+        <content>
+            <Table
+                id="userSupplierTable"
+                items="{path: '/UserSupplier', parameters: {$orderby: 'userId'}}"
+                mode="SingleSelectMaster"
+                selectionChange=".onSelectionChange"
+                growing="true"
+                growingThreshold="25"
+                noDataText="No user-supplier mappings found.">
+
+                <headerToolbar>
+                    <Toolbar>
+                        <SearchField
+                            width="300px"
+                            search=".onSearch"
+                            placeholder="Search by User ID or Supplier Code..."/>
+                    </Toolbar>
+                </headerToolbar>
+
+                <columns>
+                    <Column><Text text="User ID"/></Column>
+                    <Column><Text text="Supplier Code"/></Column>
+                    <Column><Text text="Contact Email"/></Column>
+                    <Column hAlign="End"><Text text="Actions"/></Column>
+                </columns>
+
+                <items>
+                    <ColumnListItem type="Navigation" press=".onItemPress">
+                        <cells>
+                            <Text text="{userId}"/>
+                            <Text text="{supplierCode}"/>
+                            <Text text="{contactEmail}"/>
+                            <Button
+                                icon="sap-icon://delete"
+                                type="Transparent"
+                                press=".onDeletePress"
+                                tooltip="Delete"/>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+        </content>
+
+    </Page>
+</mvc:View>

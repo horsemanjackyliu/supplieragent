@@ -1,0 +1,54 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "supplier.agent.ui",
+    "type": "application",
+    "title": "Supplier Agent",
+    "description": "AI-powered supplier self-service portal",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "AgentService": {
+        "uri": "/agent/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "fullWidth": true
+  },
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "supplier.agent.ui.view.Chat",
+      "type": "XML",
+      "async": true,
+      "id": "app"
+    },
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewPath": "supplier.agent.ui.view",
+        "viewType": "XML",
+        "async": true
+      },
+      "routes": [{ "name": "chat", "pattern": "", "target": "chat" }],
+      "targets": {
+        "chat": { "viewName": "Chat", "viewLevel": 1 }
+      }
+    }
+  }
+}
